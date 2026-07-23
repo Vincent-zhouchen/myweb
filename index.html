@@ -14,12 +14,16 @@
 
     <style>
         :root {
-            --layout-max-width: 1600px;
-            --page-padding-x: clamp(20px, 4vw, 64px);
+            --layout-max-width: 1700px;
+            --page-padding-x: clamp(20px, 3vw, 50px);
             --page-padding-y: 40px;
-            --layout-gap: clamp(28px, 4vw, 72px);
-            --text-max-width: 760px;
-            --image-max-width: 900px;
+            --layout-gap: clamp(24px, 3vw, 60px);
+            --text-max-width: 860px;
+            --image-max-width: 1000px;
+            --text-offset-x: 0px;
+            --text-offset-y: 0px;
+            --image-offset-x: 0px;
+            --image-offset-y: 0px;
         }
 
         * {
@@ -64,7 +68,9 @@
         .hero-grid {
             width: min(var(--layout-max-width), 100%);
             display: grid;
-            grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
+            grid-template-columns:
+                minmax(800px, 1.5fr)
+                minmax(800px, 1fr);
             column-gap: var(--layout-gap);
             align-items: center;
         }
@@ -73,7 +79,12 @@
             width: 100%;
             max-width: var(--text-max-width);
             justify-self: start;
+            align-self: center;
             text-align: left;
+            transform: translate(
+                var(--text-offset-x),
+                var(--text-offset-y)
+            );
         }
 
         .anniversary-title {
@@ -139,6 +150,7 @@
             max-width: var(--image-max-width);
             min-height: 320px;
             justify-self: end;
+            align-self: center;
             overflow: hidden;
             border: 1px solid rgba(66, 155, 255, 0.25);
             border-radius: 18px;
@@ -146,6 +158,10 @@
                 radial-gradient(circle at 70% 45%, rgba(41, 139, 255, 0.18), transparent 48%),
                 rgba(9, 18, 40, 0.88);
             box-shadow: 0 0 50px rgba(41, 139, 255, 0.35);
+            transform: translate(
+                var(--image-offset-x),
+                var(--image-offset-y)
+            );
         }
 
         .image-side img {
@@ -206,6 +222,7 @@
                 max-width: 720px;
                 justify-self: center;
                 text-align: center;
+                transform: none;
             }
 
             .light-line {
@@ -219,6 +236,7 @@
             .image-side {
                 width: min(760px, 100%);
                 justify-self: center;
+                transform: none;
             }
         }
 
@@ -416,5 +434,6 @@
             });
         });
     </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
