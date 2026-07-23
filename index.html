@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="宇瞳（杭州）光电有限公司成立一周年纪念页面">
+    <title>宇瞳（杭州）光电 · 成立一周年</title>
+
+    <!-- GitHub Pages 可直接加载这些公共 CDN 资源 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Noto+Sans+SC:wght@300;400;600&display=swap" rel="stylesheet">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --layout-max-width: 1600px;
+            --page-padding-x: clamp(20px, 4vw, 64px);
+            --page-padding-y: 40px;
+            --layout-gap: clamp(28px, 4vw, 72px);
+            --text-max-width: 760px;
+            --image-max-width: 900px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: "Noto Sans SC", sans-serif;
+            background: #050814;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--page-padding-y) var(--page-padding-x);
+        }
+
+        .hero-grid {
+            width: min(var(--layout-max-width), 100%);
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
+            column-gap: var(--layout-gap);
+            align-items: center;
+        }
+
+        .text-side {
+            width: 100%;
+            max-width: var(--text-max-width);
+            justify-self: start;
+            text-align: left;
+        }
+
+        .anniversary-title {
+            margin-top: 1.5rem;
+            font-family: "Orbitron", sans-serif;
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: 0.02em;
+        }
+
+        .glow-text {
+            text-shadow:
+                0 0 16px #298bff,
+                0 0 32px rgba(41, 139, 255, 0.4);
+        }
+
+        .light-line {
+            width: 120px;
+            height: 2px;
+            margin: 28px 0;
+            background: linear-gradient(90deg, transparent, #298bff, transparent);
+        }
+
+        .company-title {
+            font-size: clamp(1.3rem, 3.5vw, 2rem);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .chip-desc {
+            margin-top: 1.5rem;
+            color: #b4c8e8;
+            line-height: 1.85;
+            font-size: 1.05rem;
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .tag-item {
+            padding: 6px 14px;
+            border: 1px solid rgba(41, 139, 255, 0.22);
+            border-radius: 8px;
+            color: #94c8ff;
+            font-size: 14px;
+        }
+
+        .bottom-quote {
+            margin-top: 40px;
+            color: #7894c0;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        .image-side {
+            position: relative;
+            width: 100%;
+            max-width: var(--image-max-width);
+            min-height: 320px;
+            justify-self: end;
+            overflow: hidden;
+            border: 1px solid rgba(66, 155, 255, 0.25);
+            border-radius: 18px;
+            background:
+                radial-gradient(circle at 70% 45%, rgba(41, 139, 255, 0.18), transparent 48%),
+                rgba(9, 18, 40, 0.88);
+            box-shadow: 0 0 50px rgba(41, 139, 255, 0.35);
+        }
+
+        .image-side img {
+            position: relative;
+            z-index: 2;
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: inherit;
+        }
+
+        .image-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: grid;
+            place-content: center;
+            gap: 10px;
+            padding: 32px;
+            text-align: center;
+            color: #94c8ff;
+        }
+
+        .image-fallback strong {
+            font-size: 1.05rem;
+        }
+
+        .image-fallback code {
+            color: #d8eaff;
+            overflow-wrap: anywhere;
+        }
+
+        .image-side.image-loaded .image-fallback {
+            display: none;
+        }
+
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            background:
+                radial-gradient(circle at right center, rgba(41, 139, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(to left, rgba(5, 8, 20, 0.38), transparent 12%);
+            pointer-events: none;
+        }
+
+        @media (max-width: 1100px) {
+            :root {
+                --page-padding-y: 60px;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+                row-gap: 48px;
+            }
+
+            .text-side {
+                max-width: 720px;
+                justify-self: center;
+                text-align: center;
+            }
+
+            .light-line {
+                margin: 28px auto;
+            }
+
+            .tag-group {
+                justify-content: center;
+            }
+
+            .image-side {
+                width: min(760px, 100%);
+                justify-self: center;
+            }
+        }
+
+        @media (max-width: 640px) {
+            :root {
+                --page-padding-x: 20px;
+                --page-padding-y: 36px;
+            }
+
+            .hero-grid {
+                row-gap: 32px;
+            }
+
+            .anniversary-title {
+                font-size: clamp(1.65rem, 10vw, 2.3rem);
+                overflow-wrap: anywhere;
+            }
+
+            .chip-desc {
+                font-size: 0.98rem;
+            }
+
+            .tag-group {
+                gap: 12px;
+            }
+
+            .bottom-quote {
+                margin-top: 30px;
+                font-size: 14px;
+            }
+
+            .image-side {
+                width: 100%;
+                min-height: 240px;
+                border-radius: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #bg-canvas {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <main class="page-container">
+        <section class="hero-grid" aria-label="宇瞳光电一周年纪念">
+            <div class="text-side">
+                <h2 class="anniversary-title glow-text">ONE YEAR ANNIVERSARY</h2>
+
+                <div class="light-line" aria-hidden="true"></div>
+
+                <h1 class="company-title">
+                    宇瞳（杭州）光电有限公司<br>
+                    成立一周年
+                </h1>
+
+                <p class="chip-desc">
+                    深耕 MEMS 光芯片赛道，以微纳光学构筑光通信创新底座。<br>
+                    以芯片为基，向光而行，奔赴下一代光电未来。
+                </p>
+
+                <div class="tag-group" aria-label="业务关键词">
+                    <span class="tag-item">微纳制造</span>
+                    <span class="tag-item">MEMS 光芯片</span>
+                    <span class="tag-item">光电创新</span>
+                </div>
+
+                <p class="bottom-quote">周年启新程 · 聚力向光生长</p>
+            </div>
+
+            <div class="image-side" id="anniversary-image-wrapper">
+                <div class="image-fallback" role="status">
+                    <strong>请上传周年图片</strong>
+                    <span>文件路径：<code>assets/one-year.jpg</code></span>
+                </div>
+                <img
+                    id="anniversary-image"
+                    src="./assets/one-year.jpg"
+                    alt="宇瞳光电一周年喜报"
+                    decoding="async"
+                >
+                <div class="image-overlay" aria-hidden="true"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            const image = document.getElementById("anniversary-image");
+            const imageWrapper = document.getElementById("anniversary-image-wrapper");
+
+            if (image.complete && image.naturalWidth > 0) {
+                imageWrapper.classList.add("image-loaded");
+            }
+
+            image.addEventListener("load", () => {
+                imageWrapper.classList.add("image-loaded");
+            });
+
+            image.addEventListener("error", () => {
+                image.hidden = true;
+                imageWrapper.classList.remove("image-loaded");
+            });
+
+            if (!window.THREE || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                return;
+            }
+
+            const canvas = document.getElementById("bg-canvas");
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(
+                60,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                2000
+            );
+            const renderer = new THREE.WebGLRenderer({
+                canvas,
+                alpha: true,
+                antialias: true
+            });
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            const particleCount = 1200;
+            const positions = new Float32Array(particleCount * 3);
+            const geometry = new THREE.BufferGeometry();
+
+            for (let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                positions[i3] = (Math.random() - 0.5) * 1800;
+                positions[i3 + 1] = (Math.random() - 0.5) * 1000;
+                positions[i3 + 2] = (Math.random() - 0.5) * 1200;
+            }
+
+            geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0x3090ff,
+                size: 2.2,
+                transparent: true,
+                opacity: 0.65
+            });
+
+            const points = new THREE.Points(geometry, particleMaterial);
+            scene.add(points);
+
+            const lineGroup = new THREE.Group();
+
+            for (let i = 0; i < 12; i++) {
+                const lineGeometry = new THREE.BufferGeometry();
+                const linePositions = new Float32Array([
+                    (Math.random() - 0.5) * 1400,
+                    (Math.random() - 0.5) * 800,
+                    (Math.random() - 0.5) * 1000,
+                    (Math.random() - 0.5) * 1400,
+                    (Math.random() - 0.5) * 800,
+                    (Math.random() - 0.5) * 1000
+                ]);
+
+                lineGeometry.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
+
+                const lineMaterial = new THREE.LineBasicMaterial({
+                    color: 0x2688ff,
+                    transparent: true,
+                    opacity: 0.25
+                });
+
+                lineGroup.add(new THREE.Line(lineGeometry, lineMaterial));
+            }
+
+            scene.add(lineGroup);
+            camera.position.z = 600;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                points.rotation.y += 0.0006;
+                lineGroup.rotation.y -= 0.0004;
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            window.addEventListener("resize", () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        });
+    </script>
+</body>
+</html>
